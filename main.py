@@ -12,8 +12,6 @@ next to this file is copied to the output path instead.
 import os
 import shutil
 
-from PIL import Image, ImageDraw, ImageFont
-
 W = H = 1024
 MARGIN = 22
 INK = (26, 26, 26)
@@ -31,6 +29,7 @@ SANS = os.path.join(FONT_DIR, "DejaVuSans.ttf")
 
 
 def font(path, size):
+    from PIL import ImageFont
     try:
         return ImageFont.truetype(path, size)
     except Exception:
@@ -349,6 +348,7 @@ def draw_footer(d, y):
 
 
 def render():
+    from PIL import Image, ImageDraw
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     y = draw_masthead(d)
@@ -398,6 +398,7 @@ def main():
     except Exception:
         pass
     try:
+        from PIL import Image
         Image.new("RGB", (W, H), PAPER).save(out, "PNG")
     except Exception:
         pass
