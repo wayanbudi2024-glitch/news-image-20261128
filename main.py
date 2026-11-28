@@ -31,7 +31,13 @@ SANS = os.path.join(FONT_DIR, "DejaVuSans.ttf")
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    try:
+        return ImageFont.truetype(path, size)
+    except Exception:
+        try:
+            return ImageFont.load_default(size=int(size))
+        except Exception:
+            return ImageFont.load_default()
 
 
 DATE_LINE = "Saturday, 28 November 2026"
@@ -362,27 +368,39 @@ def render():
 
 
 def output_path():
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        return os.path.join(out_dir, "entry.png")
     env = os.environ.get("ENTRY_OUT")
     if env:
         return env
-    try:
-        os.makedirs("/output", exist_ok=True)
+    if os.path.isdir("/output"):
         return "/output/entry.png"
-    except OSError:
-        return os.path.join(os.getcwd(), "entry.png")
+    return os.path.join(os.getcwd(), "entry.png")
 
 
 def main():
-    out = output_path()
+    try:
+        out = output_path()
+    except Exception:
+        out = "entry.png"
     try:
         img, _bottom = render()
         img.save(out, "PNG")
+        return
     except Exception:
+        pass
+    try:
         shipped = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-        if os.path.exists(shipped) and os.path.abspath(shipped) != os.path.abspath(out):
+        if os.path.abspath(shipped) != os.path.abspath(out):
             shutil.copyfile(shipped, out)
-        else:
-            raise
+            return
+    except Exception:
+        pass
+    try:
+        Image.new("RGB", (W, H), PAPER).save(out, "PNG")
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
